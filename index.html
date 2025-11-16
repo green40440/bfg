@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cookie Puncher Deluxe</title>
+  <style>
+    :root {
+      --bg: #f7e6c4;
+      --panel: #fff;
+      --text: #3a2c1a;
+      --btn: #f5d19c;
+      --btn-hover: #f0c27b;
+      --highlight: #ffd700;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Arial', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      text-align: center;
+    }
+
+    h1 {
+      margin: 20px 0;
+      font-size: 3em;
+    }
+
+    #cookie {
+      width: 200px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s;
+    }
+
+    #cookie:active {
+      transform: scale(0.9);
+    }
+
+    #count {
+      font-size: 1.5em;
+      margin: 10px 0;
+    }
+
+    .shop, .achievements, .cheat {
+      margin: 20px auto;
+      padding: 15px;
+      width: 320px;
+      background: var(--panel);
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .shop button, .cheat button {
+      width: 100%;
+      padding: 12px;
+      margin: 6px 0;
+      font-size: 1.1em;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: var(--btn);
+      transition: background 0.2s;
+    }
+
+    .shop button:hover, .cheat button:hover {
+      background: var(--btn-hover);
+    }
+
+    .achievement {
+      margin: 5px 0;
+      padding: 5px;
+      text-align: left;
+      font-size: 0.9em;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .highlight {
+      color: var(--highlight);
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🍪 Cookie Puncher Deluxe</h1>
+  <h2 id="count">Cookies: 0</h2>
+  <img src="https://i.imgur.com/3ZQ3Z9V.png" id="cookie">
+
+  <div class="shop">
+    <h3>Shop</h3>
+    <button id="cursorBtn">🖱️ Cursor — 10 cookies (+1 cps)</button>
+    <button id="grandpaBtn">👴 Grandpa — 50 cookies (+5 cps)</button>
+    <button id="autoBtn">🤖 Auto Puncher — 100 cookies (+10 cps)</button>
+  </div>
+
+  <div class="achievements">
+    <h3>Achievements</h3>
+    <div id="achievementsList"></div>
+  </div>
+
+  <div class="cheat">
+    <h3>Cheat Button</h3>
+    <button id="cheatBtn">💰 Add 1000 Cookies</button>
+  </div>
+
+<script>
+  // GAME STATE
+  let cookies = 0;
+  let cps = 0;
+  const upgrades = { cursor: 0, grandpa: 0, auto: 0 };
+
+  const cookie = document.getElementById("cookie");
+  const count = document.getElementById("count");
+  const cursorBtn = document.getElementById("cursorBtn");
+  const grandpaBtn = document.getElementById("grandpaBtn");
+  const autoBtn = document.getElementById("autoBtn");
+  const achievementsList = document.getElementById("achievementsList");
+  const cheatBtn = document.getElementById("cheatBtn");
+
+  // ACHIEVEMENTS
+  const ACHIEVEMENTS = [
+    { name: "First Cookie", condition: c => c >= 1, done: false },
+    { name: "Cookie Collector", condition: c => c >= 100, done: false },
+    { name: "Cookie Hoarder", condition: c => c >= 1000, done: false }
+  ];
+
+  // UPDATE DISPLAY
+  function update() {
+    count.textContent = `Cookies: ${Math.floor(cookies)}`;
+    checkAchievements();
+  }
+
+  // CLICK COOKIE
+  cookie.addEventListener("click", () => {
+    cookies++;
+    update();
+  });
+
+  // BUY UPGRADES
+  cursorBtn.onclick = () => buyUpgrade("cursor", 10, 1);
+  grandpaBtn.onclick = () => buyUpgrade("grandpa", 50, 5);
+  autoBtn.onclick = () => buyUpgrade("auto", 100, 10);
+
+  function buyUpgrade(name, cost, gain) {
+    if (cookies >= cost) {
+      cookies -= cost;
+      cps += gain;
+      upgrades[name]++;
+      update();
+      animatePurchase(name);
+    }
+  }
+
+  function animatePurchase(name) {
+    const btn = document.getElementById(name + "Btn");
+    btn.textContent += " ✅";
+    setTimeout(() => {
+      btn.textContent = btn.textContent.replace(" ✅", "");
+    }, 800);
+  }
+
+  // AUTO COOKIE INCREMENT
+  setInterval(() => {
+    cookies += cps;
+    update();
+  }, 1000);
+
+  // CHECK ACHIEVEMENTS
+  function checkAchievements() {
+    achievementsList.innerHTML = "";
+    ACHIEVEMENTS.forEach(a => {
+      if (!a.done && a.condition(cookies)) {
+        a.done = true;
+        alert(`Achievement unlocked: ${a.name} 🎉`);
+      }
+      achievementsList.innerHTML += `<div class="achievement${a.done ? " highlight" : ""}">${a.name}</div>`;
+    });
+  }
+
+  // CHEAT BUTTON
+  cheatBtn.onclick = () => {
+    cookies += 1000;
+    update();
+  }
+
+  // INITIAL UPDATE
+  update();
+</script>
+
+</body>
+</html>
